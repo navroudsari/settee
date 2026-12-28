@@ -1,0 +1,29 @@
+Settee
+Copyright 2026 Nav Roudsari
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"Settee" is the name of this project. It is not licensed: the Apache License
+grants no permission to use it (section 6), except to describe where your work
+comes from. Please give modified versions you distribute a different name, and
+don't suggest they come from or are endorsed by the author.
+
+The Settee logo, app icon and splash image (art/logo.png, app/icon.png,
+app/img/splash.jpg) were generated with Grok (xAI) for this project. They are
+not covered by the Apache License: all rights the author has in them are
+reserved. They may be used unchanged in copies of Settee itself; modified
+versions must replace them with their own.
+
+The TMDB logo (app/img/tmdb.svg) belongs to TMDB and is not covered by the
+Apache License. It is included only for the attribution TMDB's API terms require.
+
+Settee is an unofficial app. It is not made, endorsed or supported by
+SiliconDust, Samsung, Freeview, TMDB, any broadcaster or anyone else named in
+it. HDHomeRun is a registered trademark of Silicondust USA, Inc.; Samsung
+is a trademark of Samsung Electronics Co., Ltd.; Tizen is a trademark of The
+Linux Foundation; Freeview is a trademark of DTV Services Ltd; other names and
+channel logos belong to their owners.
+
+This product includes software developed by others:
+- QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase (MIT License),
+  via qrcode-terminal (Apache License 2.0). See THIRD_PARTY_NOTICES.md.

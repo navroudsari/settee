@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Build
+
+# Every push/PR: build the unsigned Settee.wgt and attach it to the run (Artifacts).
+# A tag like vX.Y.Z (matching app/config.xml): also publish it as a GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # acorn is pinned here by hand: Dependabot doesn't track packages installed in a run step.
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zip libxml2-utils && npm install -g --ignore-scripts acorn@8.19.2   # ES5 / ES2022 checks
+
+      - name: Tag matches app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v="$(sed -n 's/.*<widget[^>]* version="\([^"]*\)".*/\1/p' app/config.xml | head -1)"
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app/config.xml version $v"
+            exit 1
+          fi
+
+      - name: Package
+        run: scripts/package.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Settee-wgt
+          path: |
+            dist/*.wgt
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Settee-wgt
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.wgt dist/SHA256SUMS.txt \
+            --title "Settee $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Unsigned package. Install with Apps2Samsung (Custom WGT File) or the Tizen tools; they sign the package with your own Samsung certificate. Provided as is, with no warranty: see the Disclaimer in the README."

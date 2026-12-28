@@ -1,0 +1,40 @@
+# Build output: packages come from CI (see README), never commit them
+*.wgt
+*.tpk
+dist/
+.buildResult/
+
+# Signing material and Tizen/IDE project state
+*.p12
+*.pfx
+*.pem
+author-signature.xml
+signature*.xml
+.sign/
+.tproject
+.project
+.settings/
+.vscode/
+
+# Local overrides that may hold API keys (app/js/keys.local.js)
+*.local.js
+.env
+.env.*
+
+# Local assistant settings and notes
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+node_modules/
+
+# Research notes and reports (not part of the app)
+research_notes/
+reports/
+
+# Parked code kept locally, not published
+parked/

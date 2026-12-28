@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0. Copyright 2026 Nav Roudsari. See LICENSE and NOTICE. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920, user-scalable=no">
+    <title>Settee</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Samsung Product API (AVPlay). Only resolves on the TV; the app degrades gracefully in a desktop browser. -->
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body class="booting">
+    <!-- Splash: up from the first frame, faded out once the app has had a moment to set up -->
+    <div id="splash" class="splash"><img src="img/splash.jpg" width="1024" height="846" alt="Settee"></div>
+
+    <!-- Video plane: AVPlay renders here, behind the HTML layer -->
+    <object id="av-player" type="application/avplayer"></object>
+
+    <!-- Radio: now playing (instead of a black picture) -->
+    <section id="radio" class="radio hidden">
+        <div class="radio-top"><span id="radio-day" class="radio-day"></span><span id="radio-clock" class="radio-clock"></span></div>
+        <div id="radio-card" class="radio-card">
+            <div id="radio-logo" class="radio-logo"></div>
+            <div id="radio-name" class="radio-name"></div>
+            <div id="radio-title" class="radio-title"></div>
+            <div class="radio-when"><span id="radio-time"></span><span class="radio-bar"><span id="radio-prog"></span></span></div>
+            <div id="radio-desc" class="radio-desc"></div>
+            <div id="radio-next" class="radio-next"></div>
+        </div>
+    </section>
+
+    <!-- Parental lock: this programme needs the PIN -->
+    <section id="lock" class="lock hidden"><div id="lock-card" class="pin-card"></div></section>
+
+    <!-- Channel list panel -->
+    <section id="panel" class="panel">
+        <header class="panel-head">
+            <div id="filter-label" class="filter-label">All channels</div>
+            <div id="device-name" class="device">Searching…</div>
+        </header>
+        <div class="channel-clip"><ul id="channel-list" class="channel-list"></ul></div>
+        <footer class="panel-foot">
+            <span><b class="k arrow">OK</b>Watch</span>
+            <span><b class="k arrow">&#9664;</b>Guide</span>
+            <span><b class="k arrow">&#9654;</b>Close</span>
+            <span><b class="k arrow">&#9650;</b>Lists</span>
+            <span><b class="k arrow">&#8617;</b>TV</span>
+        </footer>
+    </section>
+
+    <!-- Now-playing banner -->
+    <section id="banner" class="banner hidden">
+        <div class="banner-num" id="banner-num"></div>
+        <div class="banner-logo" id="banner-logo"></div>
+        <div class="banner-body">
+            <div class="banner-name" id="banner-name"></div>
+            <div class="banner-now" id="banner-now"></div>
+            <div class="banner-next" id="banner-next"></div>
+        </div>
+        <div class="banner-tags" id="banner-tags"></div>
+    </section>
+
+    <!-- Compact Mini-Guide surf strip (Up/Down while watching) -->
+    <section id="mini" class="mini hidden">
+        <div class="mini-l">
+            <span id="mini-num" class="mini-num"></span>
+            <span id="mini-logo" class="mini-logo"></span>
+        </div>
+        <div class="mini-body">
+            <div class="mini-top"><span id="mini-ch" class="mini-ch"></span><span id="mini-meta" class="mini-meta"></span></div>
+            <div id="mini-now" class="mini-now"></div>
+            <div class="mini-bar"><div id="mini-fill"></div></div>
+            <div id="mini-next" class="mini-next"></div>
+        </div>
+        <div class="mini-hints">
+            <span><b class="k arrow">OK</b>Watch</span>
+            <span><b class="k arrow">&#9650;&#9660;</b>Browse</span>
+            <span><b class="k arrow">&#8617;</b>Stay</span>
+        </div>
+    </section>
+
+    <!-- Settings: 2-column TV layout with live 16:9 video preview (built in app.js) -->
+    <section id="options" class="options hidden">
+        <div id="set-video" class="set-video">
+            <div id="set-novideo" class="epg-novideo">Nothing playing</div>
+            <span class="set-live-pill">Live</span>
+        </div>
+        <aside id="set-rail" class="set-rail">
+            <header class="set-rail-head"><h2>Settings</h2></header>
+            <ul id="set-cats" class="set-cats"></ul>
+            <footer class="set-rail-foot"><span><b class="k arrow">&#8617;</b>Back to TV</span></footer>
+        </aside>
+        <div class="set-main">
+            <div id="set-hero" class="set-hero">
+                <div class="set-hero-top">
+                    <span id="options-back" class="set-back hidden">&#8249;</span>
+                    <h2 id="options-title">Settings</h2>
+                </div>
+                <p id="set-desc" class="set-desc"></p>
+                <div id="set-playing" class="set-playing"></div>
+            </div>
+            <div class="set-card">
+                <ul id="options-list"></ul>
+                <footer class="set-foot"><span><b class="k arrow">OK</b>Select</span><span id="options-hint"></span></footer>
+            </div>
+        </div>
+    </section>
+
+    <!-- Player bar -->
+    <section id="pbar" class="pbar hidden">
+        <div class="pbar-head-row">
+            <div class="pbar-top">
+                <span id="pbar-state" class="pbar-state"></span>
+                <span id="pbar-logo" class="pbar-logo"></span>
+                <span id="pbar-ch" class="pbar-ch"></span>
+                <span id="pbar-title" class="pbar-title"></span>
+            </div>
+            <!-- Top right: subtitles, picture in picture, side by side, more, settings (Up, Up from the play controls). -->
+            <div class="pbar-icons">
+                <span id="pbar-k-subs" class="pk"><b class="cc">CC</b><i>Subtitles</i></span>
+                <span id="pbar-k-pip" class="pk"><b><svg class="pip-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="11" width="7" height="6" rx="1.2" fill="currentColor"/></svg></b><i>Picture in picture</i></span>
+                <span id="pbar-k-split" class="pk"><b><svg class="pip-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="9" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="6" width="9" height="12" rx="2" fill="currentColor"/></svg></b><i>Side by side</i></span>
+                <span id="pbar-k-more" class="pk"><b class="more">&#8943;</b><i>More</i></span>
+                <span id="pbar-k-set" class="pk"><b><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.4" stroke-width="2.6"/><g stroke-width="3.6"><path d="M12 2.2v3.6" transform="rotate(0 12 12)"/><path d="M12 2.2v3.6" transform="rotate(45 12 12)"/><path d="M12 2.2v3.6" transform="rotate(90 12 12)"/><path d="M12 2.2v3.6" transform="rotate(135 12 12)"/><path d="M12 2.2v3.6" transform="rotate(180 12 12)"/><path d="M12 2.2v3.6" transform="rotate(225 12 12)"/><path d="M12 2.2v3.6" transform="rotate(270 12 12)"/><path d="M12 2.2v3.6" transform="rotate(315 12 12)"/></g></g></svg></b><i>Settings</i></span>
+            </div>
+        </div>
+        <div id="pbar-track" class="pbar-track"><div id="pbar-past" class="pbar-past"></div><div id="pbar-buf" class="pbar-buf"></div><div id="pbar-fill" class="pbar-fill"></div><div id="pbar-scrub" class="pbar-scrub hidden"></div><div id="pbar-scrubt" class="pbar-scrubt hidden"></div><div id="pbar-head" class="pbar-head"></div></div>
+        <div class="pbar-times"><span id="pbar-left" class="pbar-time"></span><span id="pbar-mid" class="pbar-mid"></span><span id="pbar-right" class="pbar-time right"></span></div>
+        <div class="pbar-bottom">
+            <span class="pbar-keys">
+                <span id="pbar-k-replay" class="pk"><b>&#8634;</b><i>Replay</i></span>
+                <span id="pbar-k-rw" class="pk"><b>&#9664;&#9664;</b><i>&minus;10 s</i></span>
+                <span id="pbar-k-pp" class="pk main"><b id="pbar-pp"></b><i id="pbar-pp-l">Pause</i></span>
+                <span id="pbar-k-ff" class="pk"><b>&#9654;&#9654;</b><i>+30 s</i></span>
+                <span id="pbar-k-live" class="pk"><b class="dot">&#9679;</b><i>Live</i></span>
+            </span>
+        </div>
+    </section>
+
+    <!-- Instant replay badge -->
+    <section id="replay" class="replay hidden">
+        <div class="rp-top"><span class="pi">&#8634;</span> Replay <span id="replay-speed" class="pt"></span></div>
+        <div class="rp-track"><div id="replay-fill"></div></div>
+        <div id="replay-keys" class="rp-keys"></div>
+    </section>
+
+    <!-- Paused badge -->
+    <div id="paused" class="paused hidden"><span class="pi">&#10074;&#10074;</span> Paused <span id="paused-time" class="pt"></span></div>
+
+    <!-- Freeview (DVB) subtitle image -->
+    <img id="dvbsub" class="dvbsub hidden" alt="">
+    <img id="dvbsub2" class="dvbsub hidden" alt="">
+
+    <!-- Second picture: which channel is which, animated audio badges, docked info card -->
+    <div id="dual-audio-l" class="dual-audio hidden"></div>
+    <div id="dual-audio-r" class="dual-audio hidden"></div>
+    <div id="dual-main" class="dual-tag hidden"></div>
+    <div id="dual-sub" class="dual-tag hidden"></div>
+    <aside id="dual-card" class="dual-card hidden">
+        <div id="dual-card-lbl" class="dual-card-lbl"></div>
+    </aside>
+    <div id="dual-sel" class="dual-sel hidden"></div>
+    <div id="dual-dim" class="dual-dim hidden"><span>Closes</span></div>
+    <section id="drawer" class="drawer hidden">
+        <div id="drawer-title" class="drawer-title"></div>
+        <div class="drawer-body"><span id="drawer-more-l" class="drawer-more">&#8249;</span><div id="drawer-row" class="drawer-row"></div><span id="drawer-more-r" class="drawer-more">&#8250;</span></div>
+        <div id="drawer-hint" class="drawer-hint hidden"><b class="k arrow">&#8617;</b>Stay side by side</div>
+    </section>
+    <section id="pbar2" class="pbar2 hidden">
+        <div class="pbar2-head-row">
+            <div class="pbar2-top"><span id="pbar2-state" class="pbar-state"></span><span id="pbar2-ch" class="pbar2-ch"></span><span id="pbar2-title" class="pbar2-title"></span></div>
+            <div id="pbar2-icons" class="pbar2-icons"></div>
+        </div>
+        <span id="pbar2-hint" class="pbar2-hint"></span>
+        <div id="pbar2-track" class="pbar-track pbar2-track"><div id="pbar2-past" class="pbar-past"></div><div id="pbar2-buf" class="pbar-buf"></div><div id="pbar2-fill" class="pbar-fill"></div><div id="pbar2-head" class="pbar-head"></div><div id="pbar2-scrub" class="pbar-scrub hidden"></div><div id="pbar2-scrubt" class="pbar-scrubt hidden"></div></div>
+        <div id="pbar2-keys" class="pbar2-keys"></div>
+    </section>
+
+    <!-- Subtitle text -->
+    <div id="subs" class="subs hidden"></div>
+
+    <!-- TV guide: channels on the left; live preview, programme details and schedule on the right (built in app.js) -->
+    <section id="epg" class="epg hidden">
+        <div class="epg-video"><div id="epg-novideo" class="epg-novideo">Nothing playing</div><div id="epg-clock" class="epg-clock"></div></div>
+        <div class="epg-list">
+            <header class="epg-head"><span id="epg-tabs" class="epg-tabs"></span><span class="epg-head-r"><span id="epg-view-btn" class="epg-view-btn"></span><span id="epg-find" class="epg-find"></span></span></header>
+            <div id="epg-times" class="epg-times hidden"><div id="epg-time-strip" class="epg-time-strip"></div></div>
+            <div id="epg-genres" class="epg-genres hidden"><div id="epg-genre-strip" class="epg-genre-strip"></div></div>
+            <div id="epg-search" class="epg-search hidden"><input id="epg-q" type="text" placeholder="Search programmes" autocomplete="off" spellcheck="false"></div>
+            <div id="epg-recent" class="epg-recent hidden"></div>
+            <div id="epg-rows" class="epg-rows"></div>
+        </div>
+        <div id="epg-detail" class="epg-detail"></div>
+        <div id="epg-grid" class="epg-grid hidden">
+            <div id="epg-grid-head" class="epg-grid-head"></div>
+            <div id="epg-plate" class="epg-plate still"></div>
+            <div id="epg-grid-rows" class="epg-grid-rows"></div>
+        </div>
+    </section>
+
+    <!-- Info dialog -->
+    <section id="dialog" class="dialog hidden">
+        <h2 id="dialog-title"></h2>
+        <pre id="dialog-body"></pre>
+        <div id="dialog-rich" class="dialog-rich hidden"></div>
+        <div id="dialog-foot" class="dialog-foot">Press Back to close</div>
+    </section>
+
+    <!-- Direct channel number entry -->
+    <div id="digits" class="digits hidden"></div>
+
+    <!-- Buffering spinner -->
+    <div id="spinner" class="spinner hidden"><div class="spin-logo"></div><div class="spin-ch"></div><div class="spin-line"><i></i></div></div>
+    <div id="spinner2" class="spinner hidden"><div class="spin-logo"></div><div class="spin-ch"></div><div class="spin-line"><i></i></div></div>
+
+    <!-- Reminder: a programme is about to start -->
+    <section id="remind" class="remind hidden">
+        <div id="remind-logo" class="remind-logo"></div>
+        <div class="remind-body">
+            <div id="remind-when" class="remind-when"></div>
+            <div id="remind-title" class="remind-title"></div>
+            <div id="remind-ch" class="remind-ch"></div>
+            <div class="remind-keys"><span><b class="k arrow">OK</b>Watch</span><span><b class="k arrow">&#8617;</b>Dismiss</span></div>
+        </div>
+    </section>
+
+    <!-- PIN prompt (parental lock settings) -->
+    <section id="pin" class="pin hidden"><div id="pin-card" class="pin-card"></div></section>
+
+    <!-- Slow-motion start: the channel's logo while the picture spins up -->
+    <div id="rampcard" class="rampcard hidden"><div id="rampcard-logo" class="rampcard-logo"></div><div id="rampcard-name" class="rampcard-name"></div><div class="rampcard-line"><div id="rampcard-fill"></div></div></div>
+
+    <!-- Toast messages -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Age ratings key screen -->
+    <section id="keys" class="setup hidden">
+        <h1>Age ratings key (TMDB)</h1>
+        <div id="keys-status" class="keys-status"></div>
+        <div class="setup-actions">
+            <button id="btn-keys-qr" class="btn">Set up with your phone</button>
+        </div>
+        <p>Age ratings use a free TMDB key (themoviedb.org → Settings → API). Easiest: “Set up with your phone”, scan the code and paste. Or type it here:</p>
+        <input id="tmdb-input" type="text" placeholder="TMDB API key or read access token" autocomplete="off" spellcheck="false">
+        <div class="setup-actions">
+            <button id="btn-keys-save" class="btn">Save TMDB key</button>
+            <button id="btn-keys-clear" class="btn">Remove TMDB key</button>
+            <button id="btn-keys-back" class="btn">Back</button>
+        </div>
+        <div id="keys-qr" class="keys-qr hidden">
+            <canvas id="qr-canvas" width="400" height="400"></canvas>
+            <p class="big">Scan with your phone camera</p>
+            <p id="qr-url"></p>
+            <p id="qr-left"></p>
+        </div>
+        <p class="keys-note"><img class="tmdb-logo" src="img/tmdb.svg" alt="TMDB"><br>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Settee is an unofficial app, not affiliated with SiliconDust, Samsung, Freeview or any broadcaster, and comes with no warranty.</p>
+    </section>
+
+    <!-- Setup / manual IP screen -->
+    <section id="setup" class="setup hidden">
+        <h1>Connect to your HDHomeRun</h1>
+        <p id="setup-msg">No tuner found automatically. Enter its IP address (shown in the HDHomeRun app or your router).</p>
+        <input id="ip-input" type="text" placeholder="192.168.1.50" autocomplete="off">
+        <div class="setup-actions">
+            <button id="btn-connect" class="btn">Connect</button>
+            <button id="btn-rescan" class="btn">Search again</button>
+            <button id="btn-quality" class="btn">Stream: Original</button>
+        </div>
+        <ul id="device-choices" class="device-choices"></ul>
+    </section>
+
+    <script src="js/keys.js"></script>
+    <script src="js/keys.local.js"></script><!-- optional, git-ignored: a missing file is skipped -->
+    <script src="js/storage.js"></script>
+    <script src="js/layers.js"></script>
+    <script src="js/net.js"></script>
+    <script src="js/subtitles.js"></script>
+    <script src="js/epg.js"></script>
+    <script src="js/dual.js"></script>
+    <script src="js/glow.js"></script>
+    <script src="js/xmltv.js"></script>
+    <script src="js/ratings.js"></script>
+    <script src="js/qrcode.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Keeps the pinned GitHub Actions in build.yml up to date. (acorn, installed in a run step,
+# is pinned there by hand.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7          # wait a week after a release before proposing it
